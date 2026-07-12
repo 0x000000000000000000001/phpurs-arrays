@@ -1,30 +1,30 @@
 <?php
 
 $foldr1Impl = function($f, $xs = null) use (&$foldr1Impl) {
-    if (func_num_args() < 2) {
-        $__args = func_get_args();
+    if (\func_num_args() < 2) {
+        $__args = \func_get_args();
         return function(...$more) use ($__args, &$foldr1Impl) {
 
-            return $foldr1Impl(...array_merge($__args, $more));
+            return $foldr1Impl(...\array_merge($__args, $more));
         };
     }
-    $acc = $xs[count($xs) - 1];
-    for ($i = count($xs) - 2; $i >= 0; $i--) {
+    $acc = $xs[\count($xs) - 1];
+    for ($i = \count($xs) - 2; $i >= 0; $i--) {
         $acc = $f($xs[$i])($acc);
     }
     return $acc;
 };
 
 $foldl1Impl = function($f, $xs = null) use (&$foldl1Impl) {
-    if (func_num_args() < 2) {
-        $__args = func_get_args();
+    if (\func_num_args() < 2) {
+        $__args = \func_get_args();
         return function(...$more) use ($__args, &$foldl1Impl) {
 
-            return $foldl1Impl(...array_merge($__args, $more));
+            return $foldl1Impl(...\array_merge($__args, $more));
         };
     }
     $acc = $xs[0];
-    $len = count($xs);
+    $len = \count($xs);
     for ($i = 1; $i < $len; $i++) {
         $acc = $f($acc)($xs[$i]);
     }
@@ -32,11 +32,11 @@ $foldl1Impl = function($f, $xs = null) use (&$foldl1Impl) {
 };
 
 $traverse1Impl = function($apply, $map = null, $f = null) use (&$traverse1Impl) {
-    if (func_num_args() < 3) {
-        $__args = func_get_args();
+    if (\func_num_args() < 3) {
+        $__args = \func_get_args();
         return function(...$more) use ($__args, &$traverse1Impl) {
 
-            return $traverse1Impl(...array_merge($__args, $more));
+            return $traverse1Impl(...\array_merge($__args, $more));
         };
     }
 
@@ -87,8 +87,8 @@ $traverse1Impl = function($apply, $map = null, $f = null) use (&$traverse1Impl) 
     };
 
     return function($array) use ($map, $finalCell, $f, $go, $listToArray) {
-        $acc = $map($finalCell)($f($array[count($array) - 1]));
-        $result = $go($acc, count($array) - 1, $array);
+        $acc = $map($finalCell)($f($array[\count($array) - 1]));
+        $result = $go($acc, \count($array) - 1, $array);
         while (isset($result->_isCont) && $result->_isCont) {
             $fn = $result->fn;
             $result = $fn();
