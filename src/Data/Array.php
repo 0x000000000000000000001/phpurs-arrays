@@ -18,26 +18,14 @@ $replicateImpl = function($count, $value) use (&$replicateImpl) {
 };
 
 $fromFoldableImpl = function($foldr, $xs) use (&$fromFoldableImpl) {
-    
-    $emptyList = new \stdClass();
-    $curryCons = function($head, $tail) {
-        $obj = new \stdClass();
-        $obj->head = $head;
-        $obj->tail = $tail;
-        return $obj;
+    $step = function($x) {
+        return function($acc) use ($x) {
+            $acc[] = $x;
+            return $acc;
+        };
     };
-    
-    $listToArray = function($list) use ($emptyList) {
-        $result = [];
-        $xs = $list;
-        while ($xs !== $emptyList && $xs !== null) {
-            $result[] = $xs->head;
-            $xs = $xs->tail;
-        }
-        return $result;
-    };
-    
-    return $listToArray($foldr($curryCons)($emptyList)($xs));
+    $arr = $foldr($step)([])($xs);
+    return array_reverse($arr);
 };
 
 $length = function($xs) use (&$length) {
