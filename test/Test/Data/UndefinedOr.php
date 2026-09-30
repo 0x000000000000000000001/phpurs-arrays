@@ -1,6 +1,6 @@
 <?php
 
-$undefinedImpl;
+$undefinedImpl = null;
 
 $defined = function($x) {
     return $x;
