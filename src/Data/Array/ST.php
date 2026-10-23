@@ -1,14 +1,14 @@
 <?php
 
-$new = function() use (&$new) {
-    return (object)["value" => []];
+$new = function () {
+    return (object) ['value' => []];
 };
 
-$peekImpl = function($just, $nothing, $i, $xs) use (&$peekImpl) {
-    return ($i >= 0 && $i < \count($xs->value)) ? $just($xs->value[$i]) : $nothing;
+$peekImpl = function ($just, $nothing, $i, $xs) {
+    return $i >= 0 && $i < \count($xs->value) ? $just($xs->value[$i]) : $nothing;
 };
 
-$pokeImpl = function($i, $a, $xs) use (&$pokeImpl) {
+$pokeImpl = function ($i, $a, $xs) {
     if ($i >= 0 && $i < \count($xs->value)) {
         $xs->value[$i] = $a;
         return true;
@@ -16,71 +16,71 @@ $pokeImpl = function($i, $a, $xs) use (&$pokeImpl) {
     return false;
 };
 
-$lengthImpl = function($xs) use (&$lengthImpl) {
+$lengthImpl = function ($xs) {
     return \count($xs->value);
 };
 
-$popImpl = function($just, $nothing, $xs) use (&$popImpl) {
+$popImpl = function ($just, $nothing, $xs) {
     return \count($xs->value) > 0 ? $just(array_pop($xs->value)) : $nothing;
 };
 
-$pushAllImpl = function($as, $xs) use (&$pushAllImpl) {
+$pushAllImpl = function ($as, $xs) {
     foreach ($as as $a) {
         $xs->value[] = $a;
     }
     return \count($xs->value);
 };
 
-$shiftImpl = function($just, $nothing, $xs) use (&$shiftImpl) {
+$shiftImpl = function ($just, $nothing, $xs) {
     return \count($xs->value) > 0 ? $just(array_shift($xs->value)) : $nothing;
 };
 
-$unshiftAllImpl = function($as, $xs) use (&$unshiftAllImpl) {
+$unshiftAllImpl = function ($as, $xs) {
     array_unshift($xs->value, ...$as);
     return \count($xs->value);
 };
 
-$spliceImpl = function($i, $howMany, $bs, $xs) use (&$spliceImpl) {
+$spliceImpl = function ($i, $howMany, $bs, $xs) {
     return array_splice($xs->value, $i, $howMany, $bs);
 };
 
-$unsafeFreezeImpl = function($xs) use (&$unsafeFreezeImpl) {
+$unsafeFreezeImpl = function ($xs) {
     return $xs->value;
 };
 
-$unsafeThawImpl = function($xs) use (&$unsafeThawImpl) {
-    return (object)["value" => $xs];
+$unsafeThawImpl = function ($xs) {
+    return (object) ['value' => $xs];
 };
 
-$freezeImpl = function($xs) use (&$freezeImpl) {
+$freezeImpl = function ($xs) {
     return $xs->value;
 };
 
-$thawImpl = function($xs) use (&$thawImpl) {
-    return (object)["value" => $xs];
+$thawImpl = function ($xs) {
+    return (object) ['value' => $xs];
 };
 
-$cloneImpl = function($xs) use (&$cloneImpl) {
-    return (object)["value" => $xs->value];
+$cloneImpl = function ($xs) {
+    return (object) ['value' => $xs->value];
 };
 
-$sortByImpl = function($compare, $fromOrdering, $xs) use (&$sortByImpl) {
-    \usort($xs->value, function($a, $b) use ($compare, $fromOrdering) {
+$sortByImpl = function ($compare, $fromOrdering, $xs) {
+    \usort($xs->value, function ($a, $b) use ($compare, $fromOrdering) {
         return $fromOrdering($compare($a)($b));
     });
     return $xs;
 };
 
-$toAssocArrayImpl = function($xs) use (&$toAssocArrayImpl) {
+$toAssocArrayImpl = function ($xs) {
     $n = \count($xs->value);
     $as = [];
     for ($i = 0; $i < $n; $i++) {
-        $as[] = (object)["value" => $xs->value[$i], "index" => $i];
+        $as[] = (object) ['value' => $xs->value[$i], 'index' => $i];
     }
     return $as;
 };
 
-$pushImpl = function($a, $xs) use (&$pushImpl) {
+$pushImpl = function ($a, $xs) {
     $xs->value[] = $a;
     return \count($xs->value);
 };

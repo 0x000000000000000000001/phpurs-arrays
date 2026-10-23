@@ -2,18 +2,26 @@
 
 $undefinedImpl = null;
 
-$defined = function($x) {
+$defined = function ($x) {
     return $x;
 };
 
-$eqUndefinedOrImpl = function($eq, $a, $b) use (&$eqUndefinedOrImpl) {
+$eqUndefinedOrImpl = function ($eq, $a, $b) use (&$eqUndefinedOrImpl) {
     return ($a === null && $b === null) || $eq($a)($b);
 };
 
-$compareUndefinedOrImpl = function($lt, $eq, $gt, $compare, $a, $b) use (&$compareUndefinedOrImpl) {
-    if ($a === null && $b === null) return $eq;
-    if ($a === null) return $lt;
-    if ($b === null) return $gt;
+$compareUndefinedOrImpl = function ($lt, $eq, $gt, $compare, $a, $b) use (
+    &$compareUndefinedOrImpl,
+) {
+    if ($a === null && $b === null) {
+        return $eq;
+    }
+    if ($a === null) {
+        return $lt;
+    }
+    if ($b === null) {
+        return $gt;
+    }
     return $compare($a)($b);
 };
 

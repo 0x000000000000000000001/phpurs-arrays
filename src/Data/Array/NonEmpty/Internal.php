@@ -1,6 +1,6 @@
 <?php
 
-$foldr1Impl = function($f, $xs) use (&$foldr1Impl) {
+$foldr1Impl = function ($f, $xs) {
     $acc = $xs[\count($xs) - 1];
     for ($i = \count($xs) - 2; $i >= 0; $i--) {
         $acc = $f($xs[$i])($acc);
@@ -8,7 +8,7 @@ $foldr1Impl = function($f, $xs) use (&$foldr1Impl) {
     return $acc;
 };
 
-$foldl1Impl = function($f, $xs) use (&$foldl1Impl) {
+$foldl1Impl = function ($f, $xs) {
     $acc = $xs[0];
     $len = \count($xs);
     for ($i = 1; $i < $len; $i++) {
@@ -17,12 +17,12 @@ $foldl1Impl = function($f, $xs) use (&$foldl1Impl) {
     return $acc;
 };
 
-$traverse1Impl = function($apply, $map, $f) use (&$traverse1Impl) {
-    return function($array) use ($apply, $map, $f, &$traverse1Impl) {
+$traverse1Impl = function ($apply, $map, $f) use (&$traverse1Impl) {
+    return function ($array) use ($apply, $map, $f, &$traverse1Impl) {
         $emptyList = new \stdClass();
 
-        $consList = function($x) {
-            return function($xs) use ($x) {
+        $consList = function ($x) {
+            return function ($xs) use ($x) {
                 $obj = new \stdClass();
                 $obj->head = $x;
                 $obj->tail = $xs;
@@ -30,14 +30,14 @@ $traverse1Impl = function($apply, $map, $f) use (&$traverse1Impl) {
             };
         };
 
-        $finalCell = function($head) use ($emptyList) {
+        $finalCell = function ($head) use ($emptyList) {
             $obj = new \stdClass();
             $obj->head = $head;
             $obj->tail = $emptyList;
             return $obj;
         };
 
-        $listToArray = function($list) use ($emptyList) {
+        $listToArray = function ($list) use ($emptyList) {
             $arr = [];
             $xs = $list;
             while ($xs !== $emptyList) {
@@ -47,18 +47,18 @@ $traverse1Impl = function($apply, $map, $f) use (&$traverse1Impl) {
             return $arr;
         };
 
-        $buildFrom = function($x, $ys) use ($apply, $map, $f, $consList) {
+        $buildFrom = function ($x, $ys) use ($apply, $map, $f, $consList) {
             return $apply($map($consList, $f($x)), $ys);
         };
 
-        $go = function($acc, $currentLen, $xs) use (&$go, $buildFrom) {
+        $go = function ($acc, $currentLen, $xs) use (&$go, $buildFrom) {
             if ($currentLen === 0) {
                 return $acc;
             } else {
                 $last = $xs[$currentLen - 1];
                 $cont = new \stdClass();
                 $cont->_isCont = true;
-                $cont->fn = function() use (&$go, $buildFrom, $last, $acc, $currentLen, $xs) {
+                $cont->fn = function () use (&$go, $buildFrom, $last, $acc, $currentLen, $xs) {
                     return $go($buildFrom($last, $acc), $currentLen - 1, $xs);
                 };
                 return $cont;

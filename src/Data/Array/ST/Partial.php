@@ -1,10 +1,10 @@
 <?php
 
-$peekImpl = function($i, $xs) use (&$peekImpl) {
+$peekImpl = function ($i, $xs) {
     return $xs->value[$i];
 };
 
-$pokeImpl = function($i, $a, $xs) use (&$pokeImpl) {
+$pokeImpl = function ($i, $a, $xs) {
     $xs->value[$i] = $a;
     return null; // pure purescript FFI typically returns undefined/Unit here if not STFn, wait, pokeImpl here is an STFn! STFn3 doesn't return anything useful?
 };
