@@ -5,7 +5,12 @@ $new = function () {
 };
 
 $peekImpl = function ($just, $nothing, $i, $xs) {
-    return $i >= 0 && $i < \count($xs->value) ? $just($xs->value[$i]) : $nothing;
+    if ($i >= 0 && $i < \count($xs->value)) {
+        return $just === ($GLOBALS['Data_Maybe_Just'] ?? null)
+            ? new \Data\Maybe\Data_Maybe_Just($xs->value[$i])
+            : $just($xs->value[$i]);
+    }
+    return $nothing;
 };
 
 $pokeImpl = function ($i, $a, $xs) {
@@ -21,7 +26,13 @@ $lengthImpl = function ($xs) {
 };
 
 $popImpl = function ($just, $nothing, $xs) {
-    return \count($xs->value) > 0 ? $just(array_pop($xs->value)) : $nothing;
+    if (\count($xs->value) > 0) {
+        $v = \array_pop($xs->value);
+        return $just === ($GLOBALS['Data_Maybe_Just'] ?? null)
+            ? new \Data\Maybe\Data_Maybe_Just($v)
+            : $just($v);
+    }
+    return $nothing;
 };
 
 $pushAllImpl = function ($as, $xs) {
@@ -32,7 +43,13 @@ $pushAllImpl = function ($as, $xs) {
 };
 
 $shiftImpl = function ($just, $nothing, $xs) {
-    return \count($xs->value) > 0 ? $just(array_shift($xs->value)) : $nothing;
+    if (\count($xs->value) > 0) {
+        $v = \array_shift($xs->value);
+        return $just === ($GLOBALS['Data_Maybe_Just'] ?? null)
+            ? new \Data\Maybe\Data_Maybe_Just($v)
+            : $just($v);
+    }
+    return $nothing;
 };
 
 $unshiftAllImpl = function ($as, $xs) {
@@ -65,8 +82,27 @@ $cloneImpl = function ($xs) {
 };
 
 $sortByImpl = function ($compare, $fromOrdering, $xs) {
-    \usort($xs->value, function ($a, $b) use ($compare, $fromOrdering) {
-        return $fromOrdering($compare($a)($b));
+    if (\count($xs->value) <= 1) {
+        return $xs;
+    }
+    if (\class_exists(\Data\Ordering\Data_Ordering_LT::class, false)) {
+        $lt = \Data\Ordering\Data_Ordering_LT::$instance;
+        $eq = \Data\Ordering\Data_Ordering_EQ::$instance;
+        $gt = \Data\Ordering\Data_Ordering_GT::$instance;
+        if ($fromOrdering($lt) === -1 && $fromOrdering($eq) === 0 && $fromOrdering($gt) === 1) {
+            if (isset($GLOBALS['Data_Ord_ordInt']) && $compare === $GLOBALS['Data_Ord_ordInt']->compare) {
+                \sort($xs->value, \SORT_NUMERIC);
+                return $xs;
+            }
+            \usort($xs->value, static function ($a, $b) use ($compare, $lt, $eq, $gt, $fromOrdering) {
+                $o = $compare($a, $b);
+                return $o === $lt ? -1 : ($o === $gt ? 1 : ($o === $eq ? 0 : $fromOrdering($o)));
+            });
+            return $xs;
+        }
+    }
+    \usort($xs->value, static function ($a, $b) use ($compare, $fromOrdering) {
+        return $fromOrdering($compare($a, $b));
     });
     return $xs;
 };
