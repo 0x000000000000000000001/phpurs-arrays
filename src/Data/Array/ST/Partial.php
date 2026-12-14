@@ -1,14 +1,17 @@
 <?php
+declare(strict_types=1);
 
-$peekImpl = function ($i, $xs) {
-    return $xs->value[$i];
-};
+namespace Data\Array\ST\Partial;
 
-$pokeImpl = function ($i, $a, $xs) {
-    $xs->value[$i] = $a;
-    return null; // pure purescript FFI typically returns undefined/Unit here if not STFn, wait, pokeImpl here is an STFn! STFn3 doesn't return anything useful?
-};
+function peekImpl(): \Closure
+{
+    return static fn(int $i, object $xs): mixed => $xs->value[$i];
+}
 
-$exports['peekImpl'] = $peekImpl;
-$exports['pokeImpl'] = $pokeImpl;
-return $exports;
+function pokeImpl(): \Closure
+{
+    return static function (int $i, mixed $a, object $xs): int {
+        $xs->value[$i] = $a;
+        return 1;
+    };
+}

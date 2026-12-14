@@ -1,18 +1,31 @@
 <?php
+declare(strict_types=1);
 
-$undefinedImpl = null;
+namespace Test\Data\UndefinedOr;
 
-$defined = function ($x) {
+const undefined = null;
+
+function defined(mixed $x): mixed
+{
     return $x;
-};
+}
 
-$eqUndefinedOrImpl = function ($eq, $a, $b) use (&$eqUndefinedOrImpl) {
-    return ($a === null && $b === null) || $eq($a)($b);
-};
+function eqUndefinedOrImpl(callable $eq, mixed $a, mixed $b): bool
+{
+    if ($a === null || $b === null) {
+        return $a === $b;
+    }
+    return $eq($a)($b);
+}
 
-$compareUndefinedOrImpl = function ($lt, $eq, $gt, $compare, $a, $b) use (
-    &$compareUndefinedOrImpl,
-) {
+function compareUndefinedOrImpl(
+    mixed $lt,
+    mixed $eq,
+    mixed $gt,
+    callable $compare,
+    mixed $a,
+    mixed $b,
+): mixed {
     if ($a === null && $b === null) {
         return $eq;
     }
@@ -23,10 +36,4 @@ $compareUndefinedOrImpl = function ($lt, $eq, $gt, $compare, $a, $b) use (
         return $gt;
     }
     return $compare($a)($b);
-};
-
-$exports['undefined'] = $undefinedImpl;
-$exports['defined'] = $defined;
-$exports['eqUndefinedOrImpl'] = $eqUndefinedOrImpl;
-$exports['compareUndefinedOrImpl'] = $compareUndefinedOrImpl;
-return $exports;
+}

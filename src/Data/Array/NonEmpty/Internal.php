@@ -1,29 +1,35 @@
 <?php
+declare(strict_types=1);
 
-$foldr1Impl = function ($f, $xs) {
+namespace Data\Array\NonEmpty\Internal;
+
+function foldr1Impl(callable $f, array $xs): mixed
+{
     $acc = $xs[\count($xs) - 1];
     for ($i = \count($xs) - 2; $i >= 0; $i--) {
         $acc = $f($xs[$i], $acc);
     }
     return $acc;
-};
+}
 
-$foldl1Impl = function ($f, $xs) {
+function foldl1Impl(callable $f, array $xs): mixed
+{
     $acc = $xs[0];
     $len = \count($xs);
     for ($i = 1; $i < $len; $i++) {
         $acc = $f($acc, $xs[$i]);
     }
     return $acc;
-};
+}
 
-$traverse1Impl = function ($apply, $map, $f) use (&$traverse1Impl) {
-    return function ($array) use ($apply, $map, $f, &$traverse1Impl) {
+function traverse1Impl(callable $apply, callable $map, callable $f): \Closure
+{
+    return static function (array $array) use ($apply, $map, $f): mixed {
         $emptyList = new \stdClass();
 
-        $consList = function ($x, $xs = null) {
+        $consList = static function (mixed $x, mixed $xs = null): \stdClass|\Closure {
             if (\func_num_args() < 2) {
-                return function ($xs) use ($x) {
+                return static function (mixed $xs) use ($x): \stdClass {
                     $obj = new \stdClass();
                     $obj->head = $x;
                     $obj->tail = $xs;
@@ -36,14 +42,14 @@ $traverse1Impl = function ($apply, $map, $f) use (&$traverse1Impl) {
             return $obj;
         };
 
-        $finalCell = function ($head) use ($emptyList) {
+        $finalCell = static function (mixed $head) use ($emptyList): \stdClass {
             $obj = new \stdClass();
             $obj->head = $head;
             $obj->tail = $emptyList;
             return $obj;
         };
 
-        $listToArray = function ($list) use ($emptyList) {
+        $listToArray = static function (object $list) use ($emptyList): array {
             $arr = [];
             $xs = $list;
             while ($xs !== $emptyList) {
@@ -53,35 +59,11 @@ $traverse1Impl = function ($apply, $map, $f) use (&$traverse1Impl) {
             return $arr;
         };
 
-        $buildFrom = function ($x, $ys) use ($apply, $map, $f, $consList) {
-            return $apply($map($consList, $f($x)), $ys);
-        };
-
-        $go = function ($acc, $currentLen, $xs) use (&$go, $buildFrom) {
-            if ($currentLen === 0) {
-                return $acc;
-            } else {
-                $last = $xs[$currentLen - 1];
-                $cont = new \stdClass();
-                $cont->_isCont = true;
-                $cont->fn = function () use (&$go, $buildFrom, $last, $acc, $currentLen, $xs) {
-                    return $go($buildFrom($last, $acc), $currentLen - 1, $xs);
-                };
-                return $cont;
-            }
-        };
-
-        $acc = $map($finalCell, $f($array[\count($array) - 1]));
-        $result = $go($acc, \count($array) - 1, $array);
-        while (isset($result->_isCont) && $result->_isCont) {
-            $fn = $result->fn;
-            $result = $fn();
+        $lastIdx = \count($array) - 1;
+        $acc = $map($finalCell, $f($array[$lastIdx]));
+        for ($i = $lastIdx - 1; $i >= 0; $i--) {
+            $acc = $apply($map($consList, $f($array[$i])), $acc);
         }
-        return $map($listToArray, $result);
+        return $map($listToArray, $acc);
     };
-};
-
-$exports['foldr1Impl'] = $foldr1Impl;
-$exports['foldl1Impl'] = $foldl1Impl;
-$exports['traverse1Impl'] = $traverse1Impl;
-return $exports;
+}
